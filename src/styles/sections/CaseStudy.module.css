@@ -1,0 +1,281 @@
+.page {
+  background: var(--surface-amber);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding-block: clamp(5rem, 12vh, 7rem) clamp(3rem, 8vh, 5rem);
+}
+
+.inner {
+  width: min(920px, 90vw);
+  margin-inline: auto;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.back:hover { color: var(--accent-hover); }
+
+.badge {
+  display: inline-block;
+  margin-top: 2.5rem;
+  padding: 0.32rem 0.8rem;
+  border-radius: 9999px;
+  background: rgba(247, 147, 30, 0.14);
+  color: var(--accent-hover);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-family: var(--font-baloo), sans-serif;
+  font-size: clamp(2.6rem, 8vw, 5rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  margin: 0.8rem 0 0;
+}
+
+.lede {
+  margin: 1rem 0 0;
+  max-width: 46ch;
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+/* ── Spec table ──────────────────────────────── */
+.spec {
+  margin: 2rem 0 0;
+  border-top: 1px solid rgba(26, 8, 0, 0.14);
+}
+
+.specRow {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.25rem 1.25rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid rgba(26, 8, 0, 0.1);
+}
+
+.specKey {
+  margin: 0;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.specVal {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  min-width: 0;
+}
+
+.specLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.5rem;
+  color: #15803d;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(21, 128, 61, 0.35);
+  word-break: break-all;
+}
+
+.verifiedDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #15803d;
+  flex: none;
+}
+
+/* ── Pill buttons (same wipe as the rest of the site) ── */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.6rem;
+}
+
+.pillBtn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent-hover);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.35s ease;
+}
+
+.pillBtn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s ease;
+  z-index: -1;
+}
+
+.pillBtn:hover { color: #fff; }
+.pillBtn:hover::after { transform: scaleX(1); }
+
+.pillSolid { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pillSolid::after { background: var(--text-primary); }
+
+.unavailable {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  border: 1px dashed rgba(26, 8, 0, 0.24);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ── Body sections ───────────────────────────── */
+.block {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem 2.5rem;
+  padding-block: clamp(1.6rem, 4vh, 2.6rem);
+  border-top: 1px solid rgba(26, 8, 0, 0.1);
+}
+
+.block:first-of-type { margin-top: 2.5rem; }
+
+.blockLabel {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-hover);
+}
+
+.subhead {
+  font-family: var(--font-baloo), sans-serif;
+  font-size: clamp(1.25rem, 2.6vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0 0 0.7rem;
+}
+
+.para {
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.72;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.para + .para {
+  margin-top: 0.9rem;
+  color: var(--text-muted);
+}
+
+.para strong {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.para em {
+  font-style: italic;
+}
+
+.para code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.88em;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: rgba(26, 8, 0, 0.07);
+  border: 1px solid rgba(26, 8, 0, 0.09);
+  white-space: nowrap;
+}
+
+/* A findings list reads denser than prose — tighten the rhythm slightly. */
+.subhead + .para {
+  margin-top: 0;
+}
+
+/* ── Closing CTA ─────────────────────────────── */
+.cta {
+  margin-top: 2.5rem;
+  padding: clamp(1.5rem, 4vh, 2.4rem);
+  border-radius: 1.3rem;
+  background: var(--surface-white);
+  border: 1px solid rgba(26, 8, 0, 0.1);
+}
+
+.ctaTitle {
+  font-family: var(--font-baloo), sans-serif;
+  font-size: clamp(1.5rem, 3.4vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.05;
+  margin: 0;
+}
+
+.ctaBody {
+  margin: 0.6rem 0 0;
+  max-width: 48ch;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+@media (max-width: 767px) {
+  .page { padding-block: 4.5rem 3rem; }
+  .inner { width: 90vw; }
+
+  /* 44px minimum touch targets */
+  .pillBtn,
+  .unavailable {
+    min-height: 44px;
+    padding-block: 0;
+  }
+
+  .back {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .specLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-left: 0;
+  }
+  .specRow { grid-template-columns: 1fr; gap: 0.15rem; }
+  .block { grid-template-columns: 1fr; gap: 0.5rem; padding-block: 1.5rem; }
+  .para { font-size: 0.92rem; }
+}

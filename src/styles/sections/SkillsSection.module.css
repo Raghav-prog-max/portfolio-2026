@@ -1,0 +1,158 @@
+/* ─── Skills ────────────────────────────────────────────────
+   One 100vh snap step between About and Projects. Dark surface —
+   the navbar switches to darkMode from this index onward.
+   ─────────────────────────────────────────────────────────── */
+/* Sections 0–2 are position:sticky with ascending z-index (the cinematic stack:
+   each pins at top:0 and the next slides over it). Every later section must
+   therefore carry a higher z-index, or the pinned ones cover it. */
+.section {
+  position: relative;
+  z-index: 5;
+  height: 100vh;
+  width: 100%;
+  background: var(--surface-black);
+  color: var(--text-on-dark);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(100% 80% at 100% 0%, rgba(247, 147, 30, 0.12) 0%, transparent 55%),
+    radial-gradient(80% 60% at 0% 100%, rgba(232, 85, 0, 0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, 90vw);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.2rem, 3vh, 2.4rem);
+  padding-block: clamp(4.5rem, 9vh, 6rem) clamp(1.5rem, 3vh, 2.5rem);
+}
+
+/* ─── Header ─────────────────────────────────────────────── */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.label {
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.heading {
+  font-family: var(--font-baloo), sans-serif;
+  font-size: clamp(1.9rem, 4vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1;
+  margin: 0;
+  color: #fff;
+}
+
+.intro {
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.5);
+  margin: 0;
+  max-width: 52ch;
+}
+
+/* ─── Groups ─────────────────────────────────────────────── */
+.groups {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.9fr) minmax(0, 4fr);
+  align-items: baseline;
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  padding-block: clamp(0.65rem, 1.6vh, 1.1rem);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.row:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.groupLabel {
+  font-size: clamp(0.72rem, 0.95vw, 0.85rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: clamp(0.68rem, 0.85vw, 0.8rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.chip:hover {
+  border-color: rgba(247, 147, 30, 0.6);
+  color: #fff;
+}
+
+/* ─── Tablet ─────────────────────────────────────────────── */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .row { grid-template-columns: minmax(120px, 1fr) minmax(0, 3fr); gap: 1rem; }
+  .chip { font-size: 0.7rem; padding: 0.26rem 0.6rem; }
+}
+
+/* ─── Mobile ─────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .section { height: 100svh; }
+
+  .inner {
+    width: 92vw;
+    gap: 0.9rem;
+    padding-block: 4.5rem 1.25rem;
+  }
+
+  .heading { font-size: clamp(1.6rem, 7.5vw, 2.2rem); }
+  .intro   { font-size: 0.78rem; line-height: 1.5; }
+
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+    padding-block: 0.5rem;
+  }
+
+  .groupLabel { font-size: 0.62rem; letter-spacing: 0.14em; }
+  .chips      { gap: 0.28rem; }
+  .chip       { font-size: 0.62rem; padding: 0.22rem 0.5rem; }
+}
