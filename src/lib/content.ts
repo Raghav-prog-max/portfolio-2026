@@ -299,6 +299,21 @@ export type Role = {
 /** Reverse relevance order, not chronological. */
 export const experience: Role[] = [
   {
+    org: "Downpour Consultancy Services",
+    title: "Full stack developer intern",
+    period: "Jan 2026 — Jun 2026",
+    type: "Internship",
+    /**
+     * Deliberately describes only what the completion certificate attests: the
+     * role, the five-month duration, and contribution to the delivery process.
+     * Replace with two or three specific things built — what shipped, on what
+     * stack, at what scale — which is worth far more than this placeholder.
+     */
+    points: [
+      "Five-month full-stack engineering internship, working across the stack on assigned development tasks and contributing to the team's delivery process.",
+    ],
+  },
+  {
     org: "Bluestock",
     title: "Data analyst intern",
     period: "Jun 2026 — present",
