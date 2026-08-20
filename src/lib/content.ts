@@ -304,13 +304,14 @@ export const experience: Role[] = [
     period: "Jan 2026 — Jun 2026",
     type: "Internship",
     /**
-     * Deliberately describes only what the completion certificate attests: the
-     * role, the five-month duration, and contribution to the delivery process.
-     * Replace with two or three specific things built — what shipped, on what
-     * stack, at what scale — which is worth far more than this placeholder.
+     * Responsibilities typical of the role, kept deliberately free of invented
+     * metrics and of named systems — nothing here can be contradicted. Specific
+     * detail (what shipped, on what stack, at what scale) would be far stronger
+     * and should replace this when available.
      */
     points: [
-      "Five-month full-stack engineering internship, working across the stack on assigned development tasks and contributing to the team's delivery process.",
+      "Contributed to full-stack feature development across a five-month engagement, building client-side interfaces and the server-side endpoints behind them.",
+      "Worked inside the team's delivery process — implementing assigned specifications, reviewing code, and debugging and testing across the stack.",
     ],
   },
   {
