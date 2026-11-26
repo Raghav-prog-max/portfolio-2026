@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { profile, proof } from "@/lib/content";
 
-export const alt = "Raghav Sharma — full-stack developer";
+export const alt = "Raghav Sharma — cloud & full stack engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -107,7 +107,7 @@ export default function OpengraphImage() {
             />
             Shipped: {proof.project}
           </div>
-          <div style={{ display: "flex" }}>React · Next.js · TypeScript</div>
+          <div style={{ display: "flex" }}>AWS · Docker · React · Python · AI/ML</div>
         </div>
       </div>
     ),

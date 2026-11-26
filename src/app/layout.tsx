@@ -25,32 +25,34 @@ const dancing = Dancing_Script({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Raghav Sharma — Full-stack developer, React and Next.js",
+  title: "Raghav Sharma — Cloud & full stack engineer",
   description:
-    "Full-stack developer building production web apps with React, Next.js, TypeScript and AI integration. Third-year CS student at Bennett University. Open to Summer 2027 internships and taking freelance projects.",
+    "Cloud and full stack engineer: AWS, Docker, CI/CD, TypeScript, React, Next.js, Node.js, Python and AI/ML. Two paid client systems shipped to production. Third-year CS student at Bennett University, open to Summer 2027 internships and taking freelance projects.",
   keywords: [
     "Raghav Sharma",
-    "full-stack developer",
+    "cloud engineer",
+    "full stack developer",
+    "AWS",
+    "Docker",
     "React developer India",
     "Next.js developer",
+    "AI/ML engineer",
     "freelance web developer Delhi NCR",
-    "AI integration",
-    "TypeScript",
   ],
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: "Raghav Sharma — Full-stack developer",
+    title: "Raghav Sharma — Cloud & full stack engineer",
     description:
-      "Builds production web apps in React, Next.js and TypeScript. Recently shipped GoStudy, a catalogue and admin panel for a wholesaler in Kaithal.",
+      "Builds cloud, full stack and AI systems: client work in production, an audited AI revenue-recovery agent, and ML intrusion detection.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Raghav Sharma — Full-stack developer",
+    title: "Raghav Sharma — Cloud & full stack engineer",
     description:
-      "Builds production web apps in React, Next.js and TypeScript. Recently shipped GoStudy, a catalogue and admin panel for a wholesaler in Kaithal.",
+      "Builds cloud, full stack and AI systems: client work in production, an audited AI revenue-recovery agent, and ML intrusion detection.",
   },
   alternates: { canonical: SITE_URL },
   robots: {
@@ -99,11 +101,16 @@ export default function RootLayout({
                 name: education.institution,
               },
               knowsAbout: [
+                "AWS",
+                "Docker",
+                "CI/CD",
                 "React",
                 "Next.js",
                 "TypeScript",
                 "Node.js",
-                "AI integration",
+                "Python",
+                "FastAPI",
+                "Machine learning",
                 "Distributed systems",
               ],
               sameAs: socials.map((s) => s.href),

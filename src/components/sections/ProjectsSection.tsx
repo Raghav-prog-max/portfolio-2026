@@ -9,8 +9,10 @@ import styles from "@/styles/sections/ProjectsSection.module.css";
 
 const PROJECTS = projects;
 
-const IMAGES: Record<string, string> = {
+/** Projects without a screenshot get the typographic fallback backdrop. */
+const IMAGES: Partial<Record<string, string>> = {
   gostudy: "/assets/project-gostudy.jpg",
+  backstop: "/assets/project-backstop.png",
   "neurofs-dos": "/assets/project-neurofs.png",
   "city-healer": "/assets/project-cityhealer.png",
 };
@@ -148,15 +150,21 @@ export function ProjectsSection() {
           {PROJECTS.map((proj, i) => (
             <div key={proj.slug} className={styles.slide}>
               <div className={styles.slideBg}>
-                <Image
-                  src={IMAGES[proj.slug]}
-                  alt=""
-                  fill
-                  quality={72}
-                  sizes="100vw"
-                  className={styles.slideImg}
-                  priority={i === 0}
-                />
+                {IMAGES[proj.slug] ? (
+                  <Image
+                    src={IMAGES[proj.slug]!}
+                    alt=""
+                    fill
+                    quality={72}
+                    sizes="100vw"
+                    className={styles.slideImg}
+                    priority={i === 0}
+                  />
+                ) : (
+                  <div className={styles.slideFallback} aria-hidden>
+                    <span className={styles.fallbackMark}>{proj.name}</span>
+                  </div>
+                )}
                 <div className={styles.slideOverlayLeft} aria-hidden />
                 <div className={styles.slideOverlayBottom} aria-hidden />
                 <div className={styles.slideVignette} aria-hidden />

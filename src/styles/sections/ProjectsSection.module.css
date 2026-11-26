@@ -70,6 +70,45 @@
   object-position: center 20%;
 }
 
+/* Backdrop for projects with no screenshot: a faint grid under an accent glow,
+   with the project name set large in outline. */
+.slideFallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 72% 36%, rgba(247, 147, 30, 0.2) 0%, transparent 55%),
+    linear-gradient(160deg, #171717 0%, #0a0a0a 100%);
+  overflow: hidden;
+}
+
+.slideFallback::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 15%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 70% 40%, #000 15%, transparent 72%);
+}
+
+.fallbackMark {
+  position: absolute;
+  right: clamp(1.5rem, 5vw, 4.5rem);
+  top: 16%;
+  max-width: 70%;
+  text-align: right;
+  font-family: var(--font-baloo), sans-serif;
+  font-size: clamp(4.5rem, 13vw, 13rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.14);
+  user-select: none;
+}
+
 .slideOverlayLeft {
   position: absolute;
   inset: 0;

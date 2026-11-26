@@ -1,0 +1,2 @@
+# Keep git from rewriting line endings inside binaries (this PDF has no NUL bytes, so git would otherwise treat it as text).
+*.pdf binary

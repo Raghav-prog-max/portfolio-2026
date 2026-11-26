@@ -1,4 +1,4 @@
-import { education, certifications } from "@/lib/content";
+import { education, certifications, achievements } from "@/lib/content";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import styles from "@/styles/sections/CredentialsSection.module.css";
 
@@ -10,7 +10,7 @@ export function CredentialsSection() {
         <ScrollReveal>
           <span className={styles.label}>Credentials</span>
           <h2 id="credentials-heading" className={styles.heading}>
-            Education and certifications
+            Education, achievements and certifications
           </h2>
         </ScrollReveal>
 
@@ -22,6 +22,17 @@ export function CredentialsSection() {
               {education.institution} · {education.period}
             </p>
           </div>
+        </ScrollReveal>
+
+        <ScrollReveal className={styles.achievements}>
+          <p className={styles.railLabel}>Achievements</p>
+          <ul className={styles.achievementList}>
+            {achievements.map((item) => (
+              <li key={item} className={styles.achievementItem}>
+                {item}
+              </li>
+            ))}
+          </ul>
         </ScrollReveal>
 
         <ScrollReveal as="ul" className={styles.certList} stagger={0.07} y={18}>

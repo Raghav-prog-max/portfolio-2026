@@ -1,6 +1,6 @@
 # portfolio-2026
 
-Personal site for Raghav Sharma — full-stack developer, Bennett University.
+Personal site for Raghav Sharma — cloud & full stack engineer, Bennett University.
 
 **Live: https://portfolio-2026-pearl-eight.vercel.app**
 
