@@ -1,7 +1,7 @@
 import { projects } from "./content";
 
 /**
- * Single source of truth for scroll-snap indices.
+ * Single source of truth for section indices (nav buttons scroll to these).
  *
  * Section order is the one the brief requires: engineering proof first,
  * commercial offer second. A recruiter can stop before `services` and still

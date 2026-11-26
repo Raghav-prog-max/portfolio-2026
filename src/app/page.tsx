@@ -1,4 +1,4 @@
-import { SnapScroller } from "@/components/ui/SnapScroller";
+import { PageScroller } from "@/components/ui/PageScroller";
 import { VideoIntro } from "@/components/sections/VideoIntro";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { AboutSection } from "@/components/sections/AboutSection";
@@ -16,7 +16,7 @@ import { ContactSection } from "@/components/sections/ContactSection";
  */
 export default function Home() {
   return (
-    <SnapScroller>
+    <PageScroller>
       <VideoIntro />
       <HeroSection />
       <AboutSection />
@@ -26,6 +26,6 @@ export default function Home() {
       <ExperienceSection />
       <CredentialsSection />
       <ContactSection />
-    </SnapScroller>
+    </PageScroller>
   );
 }
