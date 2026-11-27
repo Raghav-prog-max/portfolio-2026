@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { scrollToSection } from "@/lib/gsap";
+import { isSectionId } from "@/lib/sections";
 
 /** Keys that scroll a page natively, and how far each one moves. */
 const SCROLL_KEYS: Record<string, (viewport: number) => number> = {
@@ -13,11 +15,16 @@ const SCROLL_KEYS: Record<string, (viewport: number) => number> = {
 
 /**
  * The scroll shell. `<main>` is the page's scroll container: the project
- * slides' ScrollTrigger, the reveal animations, the navbar and the nav buttons
+ * slides' ScrollTrigger, the reveal animations, the navbar and the nav links
  * all read or drive its scrollTop, so the document itself stays locked.
  *
- * Scrolling inside it is fully native — wheel, trackpad, touch and scrollbar
- * move it freely, with no snapping from section to section.
+ * Scrolling inside it is fully native — wheel, trackpad, touch, keyboard and
+ * the scrollbar move it freely, with no snapping from section to section.
+ *
+ * Sections size to their content. The pinned ones (`data-stack`) get a `top`
+ * of `min(0, viewport − own height)`: one that fits pins at the top as before,
+ * and one taller than the viewport scrolls until its bottom edge is on screen
+ * and pins there, so nothing in it is ever hidden behind the next section.
  */
 export function PageScroller({ children }: { children: ReactNode }) {
   const mainRef = useRef<HTMLElement>(null);
@@ -40,7 +47,7 @@ export function PageScroller({ children }: { children: ReactNode }) {
       const target = e.target as HTMLElement;
       // Text fields keep their keys, and Space still presses a focused button.
       if (target.closest("input, textarea, select, [contenteditable]")) return;
-      if (e.key === " " && target.closest("button, [role='button'], summary")) return;
+      if (e.key === " " && target.closest("a, button, [role='button'], summary")) return;
 
       if (e.key === "Home" || e.key === "End") {
         e.preventDefault();
@@ -54,8 +61,29 @@ export function PageScroller({ children }: { children: ReactNode }) {
       el!.scrollBy({ top: dir * step(window.innerHeight), behavior: "smooth" });
     }
 
+    // Pinned sections taller than the viewport pin by their bottom edge.
+    const stacked = Array.from(el.querySelectorAll<HTMLElement>(":scope > [data-stack]"));
+    function fitStack() {
+      const viewport = el!.clientHeight;
+      for (const section of stacked) {
+        section.style.top = `${Math.min(0, viewport - section.offsetHeight)}px`;
+      }
+    }
+    const ro = new ResizeObserver(fitStack);
+    ro.observe(el);
+    stacked.forEach((s) => ro.observe(s));
+    fitStack();
+
+    // A shared link like /#work lands on that section. The browser cannot do
+    // this itself, because the document is not what scrolls. Layout is final
+    // by the time an effect runs, so this happens synchronously — deferring it
+    // to a later frame let it land after (and undo) a visitor's first scroll.
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    if (isSectionId(hash)) scrollToSection(hash, { instant: true });
+
     window.addEventListener("keydown", onKey);
     return () => {
+      ro.disconnect();
       document.documentElement.classList.remove("snap-locked");
       window.removeEventListener("keydown", onKey);
     };
@@ -67,7 +95,13 @@ export function PageScroller({ children }: { children: ReactNode }) {
       ref={mainRef}
       // Focusable so the skip link lands somewhere and the keyboard scrolls it.
       tabIndex={-1}
-      style={{ height: "100vh", overflowY: "scroll", overscrollBehavior: "none", outline: "none" }}
+      style={{
+        height: "100vh",
+        overflowY: "scroll",
+        overflowX: "hidden",
+        overscrollBehavior: "none",
+        outline: "none",
+      }}
     >
       {children}
     </main>

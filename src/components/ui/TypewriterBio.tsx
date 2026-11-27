@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+
+function subscribeReduced(onChange: () => void) {
+  const mq = window.matchMedia(REDUCED);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
 
 /**
  * The typewriter reveal from the original About section.
@@ -33,27 +41,24 @@ export function TypewriterBio({
 
   const sectionRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
-  const [typed, setTyped] = useState(0);
-  const [done, setDone] = useState(false);
+  const [typedCount, setTyped] = useState(0);
+  const [typingDone, setDone] = useState(false);
+
+  // With reduced motion the text is simply present — derived, not set.
+  const reduced = useSyncExternalStore(
+    subscribeReduced,
+    () => window.matchMedia(REDUCED).matches,
+    () => false,
+  );
+  const typed = reduced ? total : typedCount;
+  const done = reduced || typingDone;
 
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el) return;
+    if (!el || reduced) return;
 
-    // With reduced motion the text is simply present.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setTyped(total);
-      setDone(true);
-      return;
-    }
-
+    // <main> is the scroller on the home page; anywhere else, the viewport.
     const scroller = document.querySelector("main");
-    const section = el.closest("section");
-    if (!scroller || !section) {
-      setTyped(total);
-      setDone(true);
-      return;
-    }
 
     let active = false;
 
@@ -72,29 +77,30 @@ export function TypewriterBio({
       }, 16);
     };
 
-    const onScroll = () => {
-      const inRange =
-        Math.abs(scroller.scrollTop - (section as HTMLElement).offsetTop) <
-        window.innerHeight * 0.5;
-      if (inRange && !active) {
-        active = true;
-        run();
-      }
-      if (!inRange && active) {
-        active = false;
-        clearInterval(timer.current);
-        setTyped(0);
-        setDone(false);
-      }
-    };
+    // Types when the bio itself is a third into view; resets once it has left
+    // entirely. Watching the element, not the section's top, keeps it correct
+    // however tall the section grows.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= 0.3 && !active) {
+          active = true;
+          run();
+        } else if (entry.intersectionRatio === 0 && active) {
+          active = false;
+          clearInterval(timer.current);
+          setTyped(0);
+          setDone(false);
+        }
+      },
+      { root: scroller, threshold: [0, 0.3] },
+    );
+    observer.observe(el);
 
-    scroller.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
     return () => {
       clearInterval(timer.current);
-      scroller.removeEventListener("scroll", onScroll);
+      observer.disconnect();
     };
-  }, [total]);
+  }, [total, reduced]);
 
   return (
     <div ref={sectionRef} className={classNames.wrap}>

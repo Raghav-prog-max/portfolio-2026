@@ -1,21 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bars, Times } from "@/components/ui/Icons";
-import { loadGsap, scrollToSection } from "@/lib/gsap";
+import { SectionLink } from "@/components/ui/SectionLink";
+import { loadGsap } from "@/lib/gsap";
 import { profile } from "@/lib/content";
 import { NAV_ITEMS } from "@/lib/sections";
 import styles from "@/styles/ui/Navbar.module.css";
 
+/** Local time in India to the minute — a ticking seconds counter in the nav
+    only pulled the eye. */
 function getIST() {
   return new Date()
     .toLocaleTimeString("en-IN", {
       timeZone: "Asia/Kolkata",
       hour: "2-digit",
       minute: "2-digit",
-      second: "2-digit",
       hour12: true,
     })
     .toUpperCase();
@@ -26,8 +27,10 @@ export function Navbar() {
   const isHome = pathname === "/";
 
   const [time, setTime] = useState(""); // empty on SSR — avoids hydration mismatch
-  const [onIntro, setOnIntro] = useState(isHome);
-  const [onDark, setOnDark] = useState(false);
+  // Transparent over the top of the page (the hero, or a case study's light
+  // header), a dark glass bar everywhere else — so the links never depend on
+  // whatever section happens to be underneath.
+  const [solid, setSolid] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const lastY = useRef(0);
@@ -35,15 +38,24 @@ export function Navbar() {
   const stopTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
-    setTime(getIST());
-    const id = setInterval(() => setTime(getIST()), 1000);
-    return () => clearInterval(id);
+    const tick = () => setTime(getIST());
+    // First paint right after mount, then on each minute boundary.
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const now = setTimeout(tick, 0);
+    const align = setTimeout(() => {
+      tick();
+      interval = setInterval(tick, 60_000);
+    }, 60_000 - (Date.now() % 60_000));
+    return () => {
+      clearTimeout(now);
+      clearTimeout(align);
+      clearInterval(interval);
+    };
   }, []);
 
   useEffect(() => {
     const scroller: HTMLElement | Window =
       (isHome && document.querySelector("main")) || window;
-    const vh = window.innerHeight;
 
     // GSAP arrives asynchronously; until it does the navbar simply never hides,
     // which is the correct fallback.
@@ -63,11 +75,7 @@ export function Navbar() {
         scroller instanceof Window ? window.scrollY : scroller.scrollTop;
       const delta = currentY - lastY.current;
 
-      if (isHome) {
-        setOnIntro(currentY < vh * 0.8);
-        // Everything from the first project slide on sits on dark artwork.
-        setOnDark(Math.round(currentY / vh) >= 2);
-      }
+      setSolid(currentY > 16);
 
       if (delta > 8 && !hidden.current && headerRef.current && gsapRef) {
         gsapRef.to(headerRef.current, { y: "-100%", duration: 0.35, ease: "power2.inOut" });
@@ -82,43 +90,31 @@ export function Navbar() {
     }
 
     scroller.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => {
       scroller.removeEventListener("scroll", onScroll);
       clearTimeout(stopTimer.current);
     };
   }, [isHome]);
 
-  function goToIndex(idx: number) {
-    scrollToSection(idx);
-  }
+  // On the home page a link scrolls the shell; elsewhere it goes to /#section.
+  const hrefFor = (id: string) => (isHome ? `#${id}` : `/#${id}`);
 
   return (
     <>
       <header
         ref={headerRef}
-        className={`${styles.header} ${onIntro ? styles.introMode : ""} ${
-          onDark ? styles.darkMode : ""
-        }`}
+        className={`${styles.header} ${solid || menuOpen ? styles.solid : ""}`}
       >
         <span className={styles.time}>INDIA TIME - {time}</span>
 
         <nav aria-label="Primary" className={styles.navMenu}>
           <ul className="flex gap-6 list-none m-0 p-0">
-            {NAV_ITEMS.map(({ label, idx }) => (
-              <li key={label}>
-                {isHome ? (
-                  <button
-                    type="button"
-                    className={styles.navLink}
-                    onClick={() => goToIndex(idx)}
-                  >
-                    {label}
-                  </button>
-                ) : (
-                  <Link href="/" className={styles.navLink}>
-                    {label}
-                  </Link>
-                )}
+            {NAV_ITEMS.map(({ label, id }) => (
+              <li key={id}>
+                <SectionLink id={id} href={hrefFor(id)} className={styles.navLink}>
+                  {label}
+                </SectionLink>
               </li>
             ))}
           </ul>
@@ -149,30 +145,17 @@ export function Navbar() {
 
       {menuOpen && (
         <div className={styles.mobileMenu}>
-          {NAV_ITEMS.map(({ label, idx }) =>
-            isHome ? (
-              <button
-                key={label}
-                type="button"
-                className={styles.mobileNavLink}
-                onClick={() => {
-                  goToIndex(idx);
-                  setMenuOpen(false);
-                }}
-              >
-                {label}
-              </button>
-            ) : (
-              <Link
-                key={label}
-                href="/"
-                className={styles.mobileNavLink}
-                onClick={() => setMenuOpen(false)}
-              >
-                {label}
-              </Link>
-            ),
-          )}
+          {NAV_ITEMS.map(({ label, id }) => (
+            <SectionLink
+              key={id}
+              id={id}
+              href={hrefFor(id)}
+              className={styles.mobileNavLink}
+              onNavigate={() => setMenuOpen(false)}
+            >
+              {label}
+            </SectionLink>
+          ))}
           <a
             href={profile.resume}
             download

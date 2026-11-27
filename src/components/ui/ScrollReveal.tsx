@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode, createElement } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { loadGsap } from "@/lib/gsap";
 
 type Tag = "div" | "dl" | "ul";
@@ -25,7 +25,9 @@ export function ScrollReveal({
   stagger?: number;
   y?: number;
 }) {
-  const ref = useRef<HTMLElement>(null);
+  // Typed as a div for JSX; at runtime it may be a <dl> or <ul>, and is only
+  // ever used as a plain Element.
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -33,22 +35,19 @@ export function ScrollReveal({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const scroller = document.querySelector("main");
-    const section = el.closest("section");
-    if (!scroller || !section) return;
+    if (!scroller) return;
 
     const targets: Element[] = stagger > 0 ? Array.from(el.children) : [el];
     if (!targets.length) return;
 
-    let detach: (() => void) | undefined;
+    let observer: IntersectionObserver | undefined;
     let cancelled = false;
 
     loadGsap().then((gsap) => {
       if (cancelled) return;
 
-      let active = false;
       const reset = () => gsap.set(targets, { opacity: 0, y });
       const play = () => {
-        reset();
         gsap.to(targets, {
           opacity: 1,
           y: 0,
@@ -60,30 +59,30 @@ export function ScrollReveal({
 
       reset();
 
-      const onScroll = () => {
-        const inRange =
-          Math.abs(scroller.scrollTop - (section as HTMLElement).offsetTop) <
-          window.innerHeight * 0.5;
-        if (inRange && !active) {
-          active = true;
-          play();
-        }
-        if (!inRange && active) {
-          active = false;
-          reset();
-        }
-      };
-
-      scroller.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
-      detach = () => scroller.removeEventListener("scroll", onScroll);
+      // Watch the block itself, not its section's top: sections can be taller
+      // than the viewport, and content must never vanish halfway through one.
+      // It plays once the block is 15% into view, and resets only after it has
+      // left entirely, so it replays on the next visit.
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) play();
+          else if (entry.intersectionRatio === 0) reset();
+        },
+        { root: scroller, rootMargin: "0px 0px -15% 0px", threshold: 0 },
+      );
+      observer.observe(el);
     });
 
     return () => {
       cancelled = true;
-      detach?.();
+      observer?.disconnect();
     };
   }, [stagger, y]);
 
-  return createElement(as, { ref, className }, children);
+  const Tag = as as "div";
+  return (
+    <Tag ref={ref} className={className}>
+      {children}
+    </Tag>
+  );
 }

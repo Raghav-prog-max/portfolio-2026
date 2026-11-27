@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { profile, socials, bookingLink } from "@/lib/content";
+import { SECTION_IDS } from "@/lib/sections";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { ContactVideo } from "@/components/ui/ContactVideo";
 import { ArrowUpRight } from "@/components/ui/Icons";
@@ -10,7 +11,7 @@ export function ContactSection() {
   const year = new Date().getFullYear();
 
   return (
-    <section className={styles.section} aria-labelledby="contact-heading">
+    <section id={SECTION_IDS.contact} className={styles.section} aria-labelledby="contact-heading">
       <div className={styles.bgMedia}>
         <Image
           src="/assets/footer.png"
@@ -21,8 +22,8 @@ export function ContactSection() {
           className={styles.bgImage}
           aria-hidden
         />
-        <ContactVideo className={styles.bgVideo} />
       </div>
+      <ContactVideo videoClassName={styles.bgVideo} buttonClassName={styles.videoToggle} />
       <div className={styles.vignette} aria-hidden />
 
       <ScrollReveal className={styles.inner} y={26}>
@@ -62,13 +63,6 @@ export function ContactSection() {
             Download résumé
           </a>
         </div>
-
-        {!bookingLink.verified && (
-          <p className={styles.note}>
-            {bookingLink.label} — {bookingLink.reason}. Email is the fastest route
-            for now.
-          </p>
-        )}
       </ScrollReveal>
 
       <div className={styles.bottomBar}>

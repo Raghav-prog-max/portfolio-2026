@@ -12,6 +12,10 @@
   /* Accent */
   --accent:       #f7931e;
   --accent-hover: #e07b10;
+  /* Accent as text on light surfaces (peach, cream, white). --accent there is
+     ~1.7–2.3:1; this is ≥5.3:1 on the lightest hero peach. On dark surfaces
+     keep --accent, which is ~8.6:1 on #0a0a0a. */
+  --accent-ink:   #9a3412;
 
   /* GoStudy brand, used on that project's slide */
   --gostudy-red:  #e31e24;
@@ -46,7 +50,8 @@
   /* Type scale */
   --hero-name-size: clamp(4.5rem, 13vw, 12rem);
   --text-body:  clamp(0.9rem, 1.2vw, 1.05rem);
-  --text-small: 0.72rem;
+  /* The floor for any label or caption: 12px. */
+  --text-small: 0.75rem;
   --hero-role-size: clamp(0.75rem, 1.2vw, 0.875rem);
 
   --background: var(--surface-white);
@@ -76,15 +81,28 @@ html.snap-locked body {
   overflow: hidden;
 }
 
-/* ─── Hide scrollbar ─────────────────────────────────────── */
-main::-webkit-scrollbar { display: none; }
-main { scrollbar-width: none; -ms-overflow-style: none; }
+/* ─── Scrollbar ─────────────────────────────────────────────
+   <main> is the page's scroll container, and its scrollbar stays visible —
+   it is how a visitor sees how long the page is and where they are in it. */
+main {
+  scrollbar-color: rgba(120, 120, 120, 0.6) transparent;
+}
 
-/* ─── Focus: part of the quality floor, not an afterthought ─ */
+/* ─── Focus: part of the quality floor, not an afterthought ─
+   Two tones, so it reads on every surface this site has — the orange hero,
+   white, cream and near-black: a white inner ring (box-shadow) inside a dark
+   outer one (outline). A single orange outline vanished on the orange hero. */
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 2px;
+  outline: 2px solid #1a0800;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* <main> takes programmatic focus so the keyboard scrolls it; it is the whole
+   page, so it never draws a ring. */
+main:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 ::selection {

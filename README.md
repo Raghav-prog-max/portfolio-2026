@@ -7,7 +7,17 @@ Personal site for Raghav Sharma — cloud & full stack engineer, Bennett Univers
 | | |
 |---|---|
 | Case study | [/work/gostudy](https://portfolio-2026-pearl-eight.vercel.app/work/gostudy) |
+| Case study | [/work/backstop](https://portfolio-2026-pearl-eight.vercel.app/work/backstop) |
+| Case study | [/work/neurofs-dos](https://portfolio-2026-pearl-eight.vercel.app/work/neurofs-dos) |
 | Case study | [/work/city-healer](https://portfolio-2026-pearl-eight.vercel.app/work/city-healer) |
+| Case study | [/work/netwatch](https://portfolio-2026-pearl-eight.vercel.app/work/netwatch) |
+| Case study | [/work/deep-shield](https://portfolio-2026-pearl-eight.vercel.app/work/deep-shield) |
+
+Every case study uses `CaseStudyLayout` (`src/components/case-study/`): the
+header and key facts come from the project's entry in `content.ts`, so a case
+study cannot disagree with its slide. A page supplies only its prose blocks and
+a closing call to action. Facts in a case study are taken from that project's
+own repository — its docs, tests and commit history — and nothing else.
 
 ## The rule this site is built around
 
@@ -29,10 +39,11 @@ This exists because the previous version of this site shipped "Live Demo"
 buttons that pointed at a GitHub profile root. A dead link on a portfolio costs
 more credibility than the missing project would have.
 
-Current verified links: the GoStudy deployment, and City Healer's deployment and
-source. Currently unverified and stated as such: GoStudy's source (private client
-repository), NeuroFS-DOS (not yet deployed or published), and the Credly
-credential links.
+Current verified links (checked 27 Nov 2026): the public source of Backstop,
+NeuroFS-DOS, City Healer, NetWatch and Deep Shield. Currently unverified and stated as such:
+the GoStudy and City Healer deployments (Railway returns "Application not
+found"), GoStudy's source (private client repository), every other live demo
+(not deployed), and the Credly credential links.
 
 ## Stack
 
@@ -42,22 +53,44 @@ Deployed on Vercel. Every route is statically prerendered.
 
 ## Architecture notes
 
-- **Scroll shell.** `SnapScroller` owns a GSAP-driven `goTo(idx)` scroller.
-  Wheel deltas accumulate against a threshold so one trackpad flick advances
-  exactly one section rather than stampeding through several, and the gesture
-  falls through to any inner region that still has room to scroll.
-- **Section stacking is load-bearing.** The intro, hero, about and projects
-  sections are `position: sticky` with z-index 1–4 — each pins while the next
-  slides over it. Every later section therefore carries a higher z-index
-  (Skills 5 … Contact 9). A new section without one renders *underneath* the
-  pinned sections.
-- **Indices live in one place.** `src/lib/sections.ts` exports `SECTION_INDEX`
-  and `TOTAL_SECTIONS`; the page and the navbar both read it, so they cannot
-  drift apart.
-- **Deferred hydration.** The page is a Server Component. Only the shell and the
-  genuinely interactive sections are client code — Skills, Services, Experience,
-  Credentials and Contact render on the server and ship no component JS of their
-  own, with a single shared `ScrollReveal` island for their animations.
+- **Scroll shell.** `PageScroller` makes `<main>` the scroll container and
+  leaves scrolling native — wheel, trackpad, touch, keyboard and a visible
+  scrollbar, with no snapping. The project slides' ScrollTrigger, the reveals,
+  the navbar and the nav links all read or drive `<main>`'s `scrollTop`.
+- **Sections size to their content.** Every section is `min-height: 100vh`,
+  never a fixed height with `overflow: hidden`, so nothing is clipped on a short
+  screen or at a large text size.
+- **Selected work has two layouts.** By default the projects stack
+  vertically, one screen each — what phones, reduced-motion visitors and
+  no-JS visitors get, with every slide fully readable. On a wide screen with
+  motion allowed, `ProjectsSection` sets `data-mode="horizontal"`: the section
+  pins, the track scrolls sideways, scrolling settles on the nearest project,
+  and tabbing into a project scrolls to it. Switching layouts never moves what
+  the visitor is looking at.
+- **Section order is proof first, offer second:** hero, about, work, skills,
+  experience, credentials, then services and contact.
+- **Section stacking is load-bearing.** The hero and about sections
+  (`data-stack`) and the pinned projects are `position: sticky` with z-index
+  2–4 — each pins while the next slides over it. `PageScroller` sets each
+  `data-stack` section's `top` to `min(0, viewport − height)`, so one taller
+  than the viewport scrolls fully into view before it pins. Every later section
+  carries a higher z-index (Skills 5 … Contact 9); a new section without one
+  renders *underneath* the pinned sections.
+- **Navigation is by id, not index.** `src/lib/sections.ts` lists the section
+  ids. Nav items and CTAs are real `<a href="#id">` links (`SectionLink`):
+  shareable, openable in a new tab, and working without JS. `scrollToSection`
+  measures each section's position in the flow rather than assuming one
+  viewport per section, and `/#work` from another page lands on that section.
+- **Visibility is observed, not computed.** `ScrollReveal`, `TypewriterBio`
+  and `ContactVideo` use an `IntersectionObserver` rooted on `<main>`, so they
+  stay correct however tall a section grows.
+- **Deferred hydration.** The page is a Server Component, and so is the hero.
+  Only the shell, the WebGL backdrop, the project slides and small islands
+  (`SectionLink`, `ScrollReveal`, the typewriter, the contact video) ship
+  component JS.
+- **Contrast floor.** Orange text on a light surface uses `--accent-ink`, never
+  `--accent`; labels never go below 12px (`--text-small`); the focus ring is
+  two-tone so it reads on the orange hero, white, cream and near-black alike.
 - **Motion is opt-out everywhere.** Every animated component checks
   `prefers-reduced-motion`; the Three.js renderer is never even constructed.
 

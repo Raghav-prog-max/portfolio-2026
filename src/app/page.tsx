@@ -1,5 +1,4 @@
 import { PageScroller } from "@/components/ui/PageScroller";
-import { VideoIntro } from "@/components/sections/VideoIntro";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
@@ -10,21 +9,21 @@ import { CredentialsSection } from "@/components/sections/CredentialsSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 
 /**
- * Server component. Only the shell and the three interactive sections are
- * client code — Skills, Services, Experience, Credentials and Contact render
- * on the server and ship no component JS of their own.
+ * Server component. Only the shell and the genuinely interactive pieces are
+ * client code — the sections themselves render on the server.
  */
 export default function Home() {
   return (
     <PageScroller>
-      <VideoIntro />
       <HeroSection />
       <AboutSection />
       <ProjectsSection />
       <SkillsSection />
-      <ServicesSection />
       <ExperienceSection />
       <CredentialsSection />
+      {/* The commercial offer comes after all the engineering proof, so a
+          recruiter reading top-down never has to scroll past a price list. */}
+      <ServicesSection />
       <ContactSection />
     </PageScroller>
   );

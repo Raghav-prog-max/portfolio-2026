@@ -1,40 +1,43 @@
-import { projects } from "./content";
-
 /**
- * Single source of truth for section indices (nav buttons scroll to these).
+ * Single source of truth for the home page's section anchors.
  *
  * Section order is the one the brief requires: engineering proof first,
- * commercial offer second. A recruiter can stop before `services` and still
- * have seen everything they came for.
+ * commercial offer second — hero, about, work, skills, experience,
+ * credentials, then services and contact. A recruiter can stop before
+ * `services` and still have seen everything they came for.
  *
- * Layout: 0=intro 1=hero 2=about 3..3+P-1=projects, then skills, services,
- * experience, credentials, contact.
+ * Every id here is set on a direct child of `<main>` (or on an element inside
+ * one), and navigation resolves it with `scrollToSection` in `gsap.ts`, which
+ * measures real layout. Sections are free to be taller than the viewport.
  *
- * Stacking matters as much as order: intro/hero/about/projects are
- * position:sticky with z-index 1/2/3/4, so every later section carries a higher
- * z-index (see SkillsSection.module.css) or the pinned ones cover it.
+ * Stacking: hero, about and the projects pin (`position: sticky`) with
+ * z-index 2/3/4, so every later section carries a higher z-index
+ * (see SkillsSection.module.css) or the pinned ones cover it.
  */
-const P = projects.length;
-
-export const SECTION_INDEX = {
-  intro: 0,
-  hero: 1,
-  about: 2,
-  work: 3,
-  skills: 3 + P,
-  services: 4 + P,
-  experience: 5 + P,
-  credentials: 6 + P,
-  contact: 7 + P,
+export const SECTION_IDS = {
+  top: "top",
+  about: "about",
+  work: "work",
+  skills: "skills",
+  services: "services",
+  experience: "experience",
+  credentials: "credentials",
+  contact: "contact",
 } as const;
 
-export const TOTAL_SECTIONS = SECTION_INDEX.contact + 1;
+export type SectionId = (typeof SECTION_IDS)[keyof typeof SECTION_IDS];
 
-export const NAV_ITEMS = [
-  { label: "About", idx: SECTION_INDEX.about },
-  { label: "Work", idx: SECTION_INDEX.work },
-  { label: "Skills", idx: SECTION_INDEX.skills },
-  { label: "Services", idx: SECTION_INDEX.services },
-  { label: "Experience", idx: SECTION_INDEX.experience },
-  { label: "Contact", idx: SECTION_INDEX.contact },
-] as const;
+export const NAV_ITEMS: readonly { label: string; id: SectionId }[] = [
+  { label: "About", id: SECTION_IDS.about },
+  { label: "Work", id: SECTION_IDS.work },
+  { label: "Skills", id: SECTION_IDS.skills },
+  { label: "Experience", id: SECTION_IDS.experience },
+  { label: "Services", id: SECTION_IDS.services },
+  { label: "Contact", id: SECTION_IDS.contact },
+];
+
+const ALL_IDS = new Set<string>(Object.values(SECTION_IDS));
+
+export function isSectionId(id: string): id is SectionId {
+  return ALL_IDS.has(id);
+}
