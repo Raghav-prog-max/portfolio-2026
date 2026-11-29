@@ -1,29 +1,61 @@
+/* ── Layout modes ──────────────────────────────
+   Default (phones, reduced motion, no JS): the slides stack vertically, one
+   screen each, every one fully readable.
+   [data-mode="horizontal"] (set by ProjectsSection on wide screens with motion
+   allowed): the section pins and the track scrolls sideways.
+   Both are --n screens tall, so switching never shifts the rest of the page. */
+.wrap {
+  position: relative;
+}
+
+.wrap[data-mode="horizontal"] {
+  height: calc(var(--n) * 100vh);
+}
+
 /* ── Section ─────────────────────────────────── */
 .section {
+  position: relative;
+  z-index: 4;
+  background: #0d0d0d;
+  /* clip, not hidden: a clipped box cannot be scrolled, so keyboard focus on
+     an off-screen slide can never drag the track sideways. */
+  overflow: hidden;
+  overflow: clip;
+}
+
+.wrap[data-mode="horizontal"] .section {
   position: sticky;
   top: 0;
   height: 100vh;
-  z-index: 4;
-  background: #0d0d0d;
-  overflow: hidden;
 }
 
 /* ── Top bar ─────────────────────────────────── */
+/* Stacked: an ordinary header above the first project. Pinned: it floats over
+   the slides at the top of the screen. */
 .topBar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  position: relative;
   z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(4rem, 7vh, 5rem) clamp(1.5rem, 5vw, 4.5rem) 0;
+  /* Clears the navbar's solid bar (~64px). */
+  padding: clamp(5rem, 10vh, 6rem) clamp(1.5rem, 5vw, 4.5rem) 0;
   pointer-events: none;
 }
 
+.topBar { padding-bottom: 1.25rem; }
+
+.wrap[data-mode="horizontal"] .topBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-bottom: 0;
+}
+
 .sectionLabel {
-  font-size: 0.58rem;
+  margin: 0;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -31,31 +63,45 @@
 }
 
 .counter {
+  display: none;
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
 }
 
-.cCur { color: #fff; font-weight: 700; }
-.cSep { color: rgba(255, 255, 255, 0.22); }
-.cTot { color: rgba(255, 255, 255, 0.28); }
+.wrap[data-mode="horizontal"] .counter { display: block; }
 
-/* ── Horizontal track ────────────────────────── */
+.cCur { color: #fff; font-weight: 700; }
+.cSep { color: rgba(255, 255, 255, 0.45); }
+.cTot { color: rgba(255, 255, 255, 0.6); }
+
+/* ── Track ───────────────────────────────────── */
 .track {
-  display: flex;
-  height: 100vh;
-  will-change: transform;
   position: relative;
   z-index: 1;
 }
 
+.wrap[data-mode="horizontal"] .track {
+  display: flex;
+  width: calc(var(--n) * 100%);
+  height: 100vh;
+  will-change: transform;
+}
+
 /* ── Single slide ────────────────────────────── */
 .slide {
-  width: 100vw;
-  height: 100vh;
-  flex-shrink: 0;
   position: relative;
+  display: flex;
+  min-height: 100vh;
   overflow: hidden;
+}
+
+.wrap[data-mode="horizontal"] .slide {
+  display: block;
+  flex-shrink: 0;
+  width: calc(100% / var(--n));
+  height: 100vh;
+  min-height: 0;
 }
 
 /* ── Slide background ────────────────────────── */
@@ -157,17 +203,23 @@
 
 /* ── Slide content ───────────────────────────── */
 .slideContent {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  flex: 1;
   z-index: 4;
   display: grid;
   grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
-  align-items: flex-end;
+  align-items: end;
+  align-content: end;
   padding:
     clamp(5rem, 9vh, 8rem)
     clamp(1.5rem, 5vw, 4.5rem)
     clamp(4.5rem, 8vh, 7rem);
   gap: clamp(1.5rem, 3vw, 3.5rem);
+}
+
+.wrap[data-mode="horizontal"] .slideContent {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   will-change: transform, opacity;
 }
@@ -186,6 +238,17 @@
   flex-wrap: wrap;
   gap: 0.55rem;
 }
+
+/* Each stacked slide carries its own position; the pinned carousel has the
+   shared counter in the top bar instead. */
+.slideIndex {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.wrap[data-mode="horizontal"] .slideIndex { display: none; }
 
 .typeTag {
   font-size: var(--text-small);
@@ -212,9 +275,10 @@
 }
 
 .subtitle {
-  font-size: var(--text-small);
+  font-size: 0.875rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.36);
+  color: rgba(255, 255, 255, 0.74);
+  line-height: 1.5;
   margin: 0;
   letter-spacing: 0.06em;
 }
@@ -237,7 +301,7 @@
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: rgba(255, 255, 255, 0.82);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -260,7 +324,7 @@
   border-radius: 6px;
   background: var(--accent);
   color: #000;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -283,84 +347,51 @@
   overflow: hidden;
 }
 
-/* Plain-English one-liner for non-technical visitors */
-.plainDesc {
-  font-size: clamp(0.98rem, 1.35vw, 1.18rem);
-  line-height: 1.5;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.92);
-  margin: 0;
-  text-wrap: balance;
-}
-
+/* The full write-up. Hidden until asked for, then shown whole — it used to be
+   clamped to four lines and cut off mid-sentence. */
 .desc {
+  display: none;
   font-size: var(--text-body);
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.52);
+  color: rgba(255, 255, 255, 0.82);
   margin: 0;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
 }
 
-/* Résumé bullets — swapped in for the summary paragraph via the toggle,
-   so the slide's vertical footprint stays the same either way. */
-.bullets {
-  display: none;
-  flex-direction: column;
-  gap: 0.5rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
+.writeUpOpen .desc      { display: block; }
+.writeUpOpen .specTable { display: none; }
 
-.detailOpen .desc    { display: none; }
-.detailOpen .bullets { display: flex; }
-
-.bullet {
-  position: relative;
-  padding-left: 1rem;
-  font-size: var(--text-body);
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.62);
-}
-
-.bullet::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.62em;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
+/* A real button, not a heading-like label: bordered, padded, 44px tall. */
 .detailToggle {
   align-self: flex-start;
-  background: none;
-  border: none;
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 6px;
+  border: 1px solid rgba(247, 147, 30, 0.55);
+  background: rgba(247, 147, 30, 0.08);
   cursor: pointer;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent);
-  border-bottom: 1px solid rgba(247, 147, 30, 0.4);
-  transition: color 0.2s, border-color 0.2s;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .detailToggle:hover {
+  background: rgba(247, 147, 30, 0.16);
+  border-color: var(--accent);
   color: #ffb347;
-  border-color: #ffb347;
 }
 
 .stack {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .tag {
@@ -377,6 +408,7 @@
 
 /* ── Bottom progress ─────────────────────────── */
 .bottomUI {
+  display: none;
   position: absolute;
   bottom: 0;
   left: 0;
@@ -386,41 +418,7 @@
   pointer-events: none;
 }
 
-/* Concepts & pitches — deliberately outside the numbered project slides */
-.conceptStrip {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.9rem;
-  margin-bottom: 0.7rem;
-}
-
-.conceptLabel {
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.32);
-}
-
-.conceptItem {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  min-width: 0;
-}
-
-.conceptTitle {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.conceptSub {
-  font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.38);
-}
+.wrap[data-mode="horizontal"] .bottomUI { display: block; }
 
 /* ── Case-study button ───────────────────────── */
 .caseBtn {
@@ -432,7 +430,7 @@
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: rgba(255, 255, 255, 0.82);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -446,29 +444,20 @@
   transform: translateY(-1px);
 }
 
-/* An unreachable destination states why. It is deliberately not a button. */
-.unavailableBtn {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.6rem 1.1rem;
-  border-radius: 6px;
-  border: 1px dashed rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.42);
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+/* Why a destination is not linked, stated once in plain text. Deliberately
+   nothing like a button: no border, no fill. */
+.unavailableNote {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.66);
 }
 
-/* ── Spec table (swaps with the summary via the toggle) ── */
+/* ── Key facts (the default view; swaps with the write-up) ── */
 .specTable {
-  display: none;
   margin: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
-
-.detailOpen .desc      { display: none; }
-.detailOpen .specTable { display: block; }
 
 .specRow {
   display: grid;
@@ -479,17 +468,17 @@
 }
 
 .specKey {
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.62);
   margin: 0;
 }
 
 .specVal {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.78);
   min-width: 0;
@@ -500,7 +489,7 @@
   align-items: center;
   gap: 0.35rem;
   margin-left: 0.5rem;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--verified);
   text-decoration: none;
   border-bottom: 1px solid rgba(34, 197, 94, 0.35);
@@ -519,14 +508,6 @@
   flex: none;
 }
 
-.verifyNote {
-  margin-bottom: 0.6rem;
-  font-size: 0.58rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.34);
-}
-
 .progressTrack {
   height: 2px;
   background: rgba(255, 255, 255, 0.07);
@@ -542,34 +523,31 @@
 }
 
 /* ── Mobile ──────────────────────────────────── */
+/* Phones always get the stacked layout, so each project shows everything —
+   the key facts and the stack included, which used to be hidden here. */
 @media (max-width: 767px) {
+  .slide { min-height: 100svh; }
+
   .slideContent {
     grid-template-columns: 1fr;
-    align-items: flex-end;
-    gap: 1rem;
+    gap: 1.5rem;
+    padding: 6rem 1.25rem 3rem;
   }
 
   /* 44px minimum touch targets */
   .liveBtn,
   .repoBtn,
-  .caseBtn,
-  .unavailableBtn {
+  .caseBtn {
     min-height: 44px;
     padding-block: 0;
   }
 
-  .slideRight  { display: none; }
-  .title       { font-size: 1.8rem; }
-  .slideNum    { font-size: 5rem; bottom: 5rem; }
-  .conceptSub  { display: none; }
-  .conceptStrip { margin-bottom: 0.5rem; }
-}
-
-/* ── Mobile landscape / small tablet ────────── */
-@media (min-width: 480px) and (max-width: 767px) {
-  .slideRight { display: flex; }
-  .slideContent { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); }
-  .desc { font-size: 0.88rem; }
+  .title       { font-size: 2.2rem; }
+  .subtitle    { font-size: 0.95rem; }
+  .specRow     { grid-template-columns: 6rem 1fr; }
+  .specVal     { font-size: 0.9rem; }
+  .desc        { font-size: 0.95rem; }
+  .fallbackMark { top: 10%; }
 }
 
 /* ── Tablet ──────────────────────────────────── */

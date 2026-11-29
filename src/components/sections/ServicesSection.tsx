@@ -1,14 +1,14 @@
 import { services, process } from "@/lib/content";
-import { SECTION_INDEX } from "@/lib/sections";
+import { SECTION_IDS } from "@/lib/sections";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
-import { ScrollToButton } from "@/components/ui/ScrollToButton";
+import { SectionLink } from "@/components/ui/SectionLink";
 import { ArrowUpRight, Check } from "@/components/ui/Icons";
 import styles from "@/styles/sections/ServicesSection.module.css";
 
 /** Server component — only ScrollReveal and the one CTA ship JS. */
 export function ServicesSection() {
   return (
-    <section className={styles.section} aria-labelledby="services-heading">
+    <section id={SECTION_IDS.services} className={styles.section} aria-labelledby="services-heading">
       <div className={styles.inner}>
         <div className={styles.header}>
           <ScrollReveal className={styles.headBlock}>
@@ -56,9 +56,9 @@ export function ServicesSection() {
               </div>
             </div>
           ))}
-          <ScrollToButton idx={SECTION_INDEX.contact} className={styles.startBtn}>
+          <SectionLink id={SECTION_IDS.contact} className={styles.startBtn}>
             Start a project <ArrowUpRight />
-          </ScrollToButton>
+          </SectionLink>
         </div>
       </div>
     </section>

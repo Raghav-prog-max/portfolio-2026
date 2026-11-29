@@ -1,11 +1,10 @@
 /* ─── Services ──────────────────────────────────────────────
-   One 100vh snap step, sits between Projects and Work Experience.
-   Dark surface so the navbar's darkMode text stays legible.
+   After Credentials, before Contact. At least one viewport tall.
    ─────────────────────────────────────────────────────────── */
 .section {
   position: relative;
-  z-index: 6; /* above the sticky stack — see SkillsSection.module.css */
-  height: 100vh;
+  z-index: 8; /* above the sticky stack — see SkillsSection.module.css */
+  min-height: 100vh;
   width: 100%;
   background: var(--surface-black);
   color: var(--text-on-dark);
@@ -70,7 +69,7 @@
 .intro {
   font-size: var(--text-body);
   line-height: 1.65;
-  color: rgba(255, 255, 255, 0.56);
+  color: rgba(255, 255, 255, 0.72);
   margin: 0;
   max-width: 46ch;
 }
@@ -123,18 +122,18 @@
 }
 
 .cardPitch {
-  font-size: clamp(0.78rem, 0.95vw, 0.88rem);
+  font-size: clamp(0.85rem, 0.95vw, 0.92rem);
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.7);
   margin: 0;
 }
 
 .includesLabel {
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.32);
+  color: rgba(255, 255, 255, 0.58);
   margin: 0.25rem 0 0;
 }
 
@@ -151,7 +150,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.45rem;
-  font-size: clamp(0.72rem, 0.88vw, 0.82rem);
+  font-size: clamp(0.8rem, 0.88vw, 0.85rem);
   line-height: 1.45;
   color: rgba(255, 255, 255, 0.72);
 }
@@ -175,9 +174,9 @@
 }
 
 .timeline {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.66);
   letter-spacing: 0.02em;
 }
 
@@ -224,16 +223,16 @@
 }
 
 .stepTitle {
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 700;
   color: #fff;
   letter-spacing: 0.02em;
 }
 
 .stepDesc {
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.45;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.66);
 }
 
 .startBtn {
@@ -242,10 +241,12 @@
   gap: 0.45rem;
   background: var(--accent);
   color: #000;
+  text-decoration: none;
   font-family: var(--font-baloo), sans-serif;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 800;
-  padding: 0.62rem 1.4rem;
+  min-height: 44px;
+  padding: 0 1.4rem;
   border-radius: 9999px;
   border: none;
   cursor: pointer;
@@ -258,10 +259,6 @@
   transform: translateY(-1px);
 }
 
-.startBtn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
 
 /* ─── Tablet ─────────────────────────────────────────────── */
 @media (max-width: 1023px) {
@@ -277,16 +274,16 @@
 
 /* ─── Mobile ─────────────────────────────────────────────── */
 @media (max-width: 767px) {
-  .section { height: 100svh; }
+  .section { min-height: 100svh; }
 
   .inner {
     width: 92vw;
-    gap: 0.9rem;
-    padding-block: 4.5rem 1.25rem;
+    gap: 1rem;
+    padding-block: 4.5rem 2.5rem;
   }
 
   .heading { font-size: clamp(1.7rem, 8vw, 2.3rem); }
-  .intro   { font-size: 0.8rem; line-height: 1.55; }
+  .intro   { font-size: 0.95rem; line-height: 1.55; }
 
   /* Cards swipe horizontally so all three stay reachable in one viewport */
   .cards {
@@ -308,8 +305,8 @@
   }
 
   .cardTitle    { font-size: 1rem; }
-  .cardPitch    { font-size: 0.74rem; }
-  .includeItem  { font-size: 0.7rem; }
+  .cardPitch    { font-size: 0.9rem; }
+  .includeItem  { font-size: 0.85rem; }
   .includes     { gap: 0.22rem; }
 
   .processStrip {

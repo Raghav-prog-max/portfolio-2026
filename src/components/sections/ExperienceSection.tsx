@@ -1,12 +1,13 @@
 import Image from "next/image";
 import { experience } from "@/lib/content";
+import { SECTION_IDS } from "@/lib/sections";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import styles from "@/styles/sections/WorkExperienceSection.module.css";
 
 /** Server component — only ScrollReveal ships JS. */
 export function ExperienceSection() {
   return (
-    <section className={styles.section} aria-labelledby="experience-heading">
+    <section id={SECTION_IDS.experience} className={styles.section} aria-labelledby="experience-heading">
       <div className={styles.bgImg} aria-hidden>
         <Image
           src="/assets/work-experience.webp"
@@ -18,10 +19,14 @@ export function ExperienceSection() {
         />
       </div>
 
+      {/* Same heading pattern as every other section: label, then title. */}
       <div className={styles.header}>
-        <h2 id="experience-heading" className={styles.label}>
-          Experience
-        </h2>
+        <div>
+          <p className={styles.label}>Experience</p>
+          <h2 id="experience-heading" className={styles.heading}>
+            Work and leadership
+          </h2>
+        </div>
         <span className={styles.labelRight}>Ordered by relevance</span>
       </div>
 
@@ -32,10 +37,10 @@ export function ExperienceSection() {
           <ScrollReveal className={styles.entries} stagger={0.1} y={28}>
             {experience.map((role) => (
               <div key={role.org} className={styles.entry}>
-                <div className={styles.dot}>
-                  <span className={styles.dotNum} aria-hidden>
-                    {role.org[0]}
-                  </span>
+                {/* A plain timeline node. It used to hold the organisation's
+                    initial (D, F, H, G), which read as meaningless labels. */}
+                <div className={styles.dot} aria-hidden>
+                  <span className={styles.dotCore} />
                 </div>
 
                 <div className={styles.card}>

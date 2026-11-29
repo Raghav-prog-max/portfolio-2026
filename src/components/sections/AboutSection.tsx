@@ -1,24 +1,24 @@
 import Image from "next/image";
-import { profile, socials, skillGroups } from "@/lib/content";
-import { Github, LinkedIn, Envelope } from "@/components/ui/Icons";
+import { profile } from "@/lib/content";
+import { SECTION_IDS } from "@/lib/sections";
 import { TypewriterBio } from "@/components/ui/TypewriterBio";
 import styles from "@/styles/sections/AboutSection.module.css";
 
-const SOCIAL_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
-  GitHub: Github,
-  LinkedIn: LinkedIn,
-};
-
-/** Flattened, de-duplicated skill list for the marquee. */
-const MARQUEE = Array.from(
-  new Set(skillGroups.flatMap((g) => g.items)),
-).slice(0, 16);
-
-/** Server component — only the typewriter ships JS. */
+/**
+ * Server component — only the typewriter ships JS.
+ *
+ * No social icons here: the hero carries them at the top of the page and the
+ * footer at the bottom; a third set in between was repetition.
+ */
 export function AboutSection() {
   return (
-    <section className={styles.section} aria-labelledby="about-heading">
-      {/* Photo, signature, socials */}
+    <section
+      id={SECTION_IDS.about}
+      data-stack
+      className={styles.section}
+      aria-labelledby="about-heading"
+    >
+      {/* Photo and signature */}
       <div className={styles.photoCol}>
         <div className={styles.photoWrap}>
           <div className={styles.photoFrame}>
@@ -31,51 +31,16 @@ export function AboutSection() {
               className={styles.photoImg}
             />
           </div>
-          <p className={styles.signature}>{profile.first}</p>
-        </div>
-
-        <div className={styles.socials}>
-          <a
-            href={`mailto:${profile.email}`}
-            className={styles.socialLink}
-            aria-label="Email"
-          >
-            <Envelope />
-          </a>
-          {socials.map((s) => {
-            const Icon = SOCIAL_ICONS[s.label];
-            return (
-              <a
-                key={s.label}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={s.label}
-                className={styles.socialLink}
-              >
-                {Icon && <Icon />}
-              </a>
-            );
-          })}
+          <p className={styles.signature} aria-hidden>{profile.first}</p>
         </div>
       </div>
 
-      {/* Label, marquee, bio */}
+      {/* Same heading pattern as every other section: label, then title. */}
       <div className={styles.content}>
-        <h2 id="about-heading" className={styles.whoLabel}>
+        <p className={styles.eyebrow}>About</p>
+        <h2 id="about-heading" className={styles.heading}>
           Who I am
         </h2>
-
-        <div className={styles.marqueeWrap} aria-hidden>
-          <div className={styles.marqueeTrack}>
-            {[...MARQUEE, ...MARQUEE].map((item, i) => (
-              <span key={i} className={styles.marqueeItem}>
-                {item}
-                <span className={styles.marqueeDot}>·</span>
-              </span>
-            ))}
-          </div>
-        </div>
 
         <TypewriterBio
           paragraphs={profile.bio}

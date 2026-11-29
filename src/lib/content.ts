@@ -49,15 +49,19 @@ export const profile = {
   summary:
     "Cloud and full stack engineer with 5 months of professional SDLC experience and 2 paid client systems shipped to production. Builds AI/ML systems end to end. B.Tech CSE at Bennett University, expected 2028.",
   /**
-   * About-section bio, two paragraphs, written from the résumé.
+   * About-section bio, written from the résumé. The first paragraph is the
+   * lead and is set larger, so it is kept to two sentences; the detail follows.
+   * Project-level specifics (the +26.6 pp lift, model names) live on the
+   * project slides, not here.
    *
    * The AWS credentials are AWS Academy Graduate completions, so they are
    * named that way here rather than as "AWS-certified", which would imply the
    * paid associate exams.
    */
   bio: [
-    "I'm a cloud and full stack engineer and a third-year Computer Science student at Bennett University (B.Tech, expected 2028), with five months of professional SDLC experience and two paid client systems shipped to production. I'm an AWS Academy Graduate in Cloud Architecting and Data Engineering; I containerise services with Docker and automate build, test and deploy through CI/CD. I build AI/ML systems end to end — LLM-driven agents, gradient-boosted and unsupervised anomaly detection, computer vision models trained from scratch — most recently a 4,500-line Python agent with 155 automated tests and a measured +26.6 pp recovery lift.",
-    "Outside of code, I run partnerships — as Hackloop's sponsorship head I prospected 10+ companies and closed 3 sponsorships that fully funded the event, and my GeeksforGeeks chapter's first international industry partnership, with Casio, came from my outreach. It means I can scope a project with a client, write the proposal, and then go build the thing.",
+    "I'm a cloud and full stack engineer and a third-year Computer Science student at Bennett University (B.Tech, expected 2028). I have five months of professional SDLC experience and two paid client systems shipped to production.",
+    "I'm an AWS Academy Graduate in Cloud Architecting and Data Engineering. I containerise services with Docker, automate build, test and deploy through CI/CD, and build AI/ML systems end to end — LLM agents, anomaly detection and computer vision. The most recent is a 4,500-line Python agent with 168 automated tests.",
+    "Outside of code I run partnerships. As Hackloop's sponsorship head I prospected 10+ companies and closed 3 sponsorships that fully funded the event, and my outreach brought my GeeksforGeeks chapter its first international industry partner, Casio. So I can scope a project with a client, write the proposal, and then build it.",
   ],
   availability: "Open to Summer 2027 internships. Taking freelance projects now.",
 } as const;
@@ -72,7 +76,6 @@ export const display = {
     "AWS · Docker · CI/CD",
     "CS @ Bennett",
   ],
-  languages: ["TypeScript", "JavaScript", "Python", "C", "C++", "SQL"],
   stats: [
     // Two paid client systems per the résumé; GoStudy is the one shown as work.
     { value: "2", label: "Paid client systems" },
@@ -146,14 +149,15 @@ export const projects: Project[] = [
     plain:
       "An AI agent that finds revenue at risk and works to recover it, inside rules it is not allowed to break.",
     technical:
-      "A ~4,500-line Python agent built around a deterministic 8-rule policy engine — every deny, defer, suppress and hard-stop decision is persisted, so any case can be audited and replayed. State lives in an event-sourced, append-only ledger with full replay, and dispatch is exactly-once through the transactional outbox pattern and idempotency keys. On a 6,000-case synthetic batch it measured a +26.6 pp recovery lift (95% CI ±3.8) against a 580-case untouched holdout, across 24 slices under Benjamini-Hochberg FDR control. 155 automated tests, containerised with Docker, with a CI/CD workflow and an AWS deployment guide.",
-    stack: ["Python", "FastAPI", "React", "Vite", "SQLite", "Docker"],
+      "A ~4,500-line Python agent built around a deterministic 8-rule policy engine — every deny, defer, suppress and hard-stop decision is persisted, so any case can be audited and replayed. State lives in an event-sourced, append-only ledger with full replay, and dispatch is exactly-once through the transactional outbox pattern and idempotency keys. On a 6,000-case synthetic batch it measured a +26.6 pp recovery lift (95% CI ±3.8) against a 580-case untouched holdout, across 24 slices under Benjamini-Hochberg FDR control. The lift stays significant in eight deliberately mis-tuned simulator worlds, and CI runs its 168 tests on Python 3.11–3.13.",
+    stack: ["Python", "FastAPI", "React", "Vite", "SQLite", "GitHub Actions"],
     spec: [
       { key: "Event", value: "Razorpay AI Buildathon, Track 03" },
       { key: "Policy", value: "8 deterministic rules, every decision logged" },
       { key: "Ledger", value: "Event-sourced, append-only, transactional outbox" },
       { key: "Result", value: "+26.6 pp lift vs untouched holdout (95% CI ±3.8)" },
-      { key: "Tests", value: "155 passing" },
+      { key: "Robustness", value: "Significant lift in all 8 stress-test worlds" },
+      { key: "Tests", value: "168, run in CI on Python 3.11–3.13" },
       {
         key: "Source",
         value: "Public repository",
@@ -174,6 +178,7 @@ export const projects: Project[] = [
       label: "Source",
       href: "https://github.com/Raghav-prog-max/backstop",
     },
+    caseStudy: { label: "Case study", href: "/work/backstop" },
   },
   {
     slug: "neurofs-dos",
@@ -182,25 +187,37 @@ export const projects: Project[] = [
     plain:
       "Run a simulated server cluster by typing plain English instead of commands.",
     technical:
-      "A distributed virtual operating system driven through natural language by a Gemini 2.5 Flash intent → planner → execution pipeline. Underneath it is a Trie-indexed virtual file system with an LRU cache, four CPU scheduling algorithms, heartbeat-based node failure detection, and an RPC engine handling replication for fault tolerance, tested against partial failure. The AI layer acts only through a typed command contract — it never mutates simulation state directly, which is what keeps a hallucinated instruction from corrupting the machine it is describing.",
-    stack: ["Next.js 15", "React 19", "TypeScript", "Firebase", "Gemini 2.5 Flash"],
+      "A simulated machine — a filesystem, a cache, a CPU scheduler and a small replicated cluster — that you drive by typing commands or by asking in plain English. Gemini 2.5 Flash turns a request into commands for the same interpreter a person types into; the plan is shown before it runs and anything outside the command grammar is dropped, so a hallucinated instruction can make an odd but valid change and never corrupt the machine. Every structure is hand-written: an n-ary tree filesystem with a trie path index, an O(1) LRU cache, four scheduling algorithms, and least-loaded replication with a heartbeat failure detector. The kernel runs server-side on SQLite-backed sessions, with 130 tests including a security suite.",
+    stack: ["Next.js 16", "React 19", "TypeScript", "SQLite", "Gemini 2.5 Flash"],
     spec: [
       { key: "Domain", value: "Operating systems, distributed systems" },
-      { key: "Scheduling", value: "FCFS, Round Robin, SJF, Priority" },
-      { key: "Fault model", value: "Heartbeat detection, RPC replication, partial-failure tests" },
+      { key: "Scheduling", value: "FCFS, SJF, Round Robin, Priority" },
+      { key: "AI", value: "Gemini plans, a closed grammar disposes; rule-based fallback" },
+      { key: "Fault model", value: "Heartbeat detector; keys re-replicated when a node fails" },
+      { key: "Tests", value: "130, including a security suite" },
       { key: "Deploy", value: "Not currently deployed" },
-      { key: "Source", value: "Not yet published" },
+      {
+        key: "Source",
+        value: "Public repository",
+        destination: {
+          verified: true,
+          label: "github.com/Raghav-prog-max/neurofs-dos",
+          href: "https://github.com/Raghav-prog-max/neurofs-dos",
+        },
+      },
     ],
     live: {
       verified: false,
       label: "Live site",
       reason: "Not currently deployed",
     },
+    // github.com/Raghav-prog-max/neurofs-dos returned 200 on 27 Nov 2026.
     source: {
-      verified: false,
+      verified: true,
       label: "Source",
-      reason: "Not yet published",
+      href: "https://github.com/Raghav-prog-max/neurofs-dos",
     },
+    caseStudy: { label: "Case study", href: "/work/neurofs-dos" },
   },
   {
     slug: "city-healer",
@@ -256,7 +273,8 @@ export const projects: Project[] = [
       { key: "Event", value: "Microsoft Innovate 2026, one of 2 presenters" },
       { key: "My part", value: "Inference service and SOC dashboard integration" },
       { key: "Models", value: "LightGBM (known attacks), Isolation Forest (novel)" },
-      { key: "Data", value: "CIC-IDS2017 network flows" },
+      { key: "Data", value: "CIC-IDS2017, 2.56M flows, split by time" },
+      { key: "False alerts", value: "37.9 per 10,000 benign flows (budget: 50)" },
       {
         key: "Source",
         value: "Public repository",
@@ -277,40 +295,63 @@ export const projects: Project[] = [
       label: "Source",
       href: "https://github.com/Raghav-prog-max/Net-Watch",
     },
+    caseStudy: { label: "Case study", href: "/work/netwatch" },
   },
   {
     slug: "deep-shield",
     name: "Deep Shield",
-    badge: "Solo project · In progress",
+    // A team project: the repository's history shows teammates built the
+    // deepfake and forensics modules and trained the models. Only the parts
+    // in Raghav's own commits are described as his.
+    badge: "Global AI Summit · Team project",
     plain:
-      "A computer vision system built end to end, with its models trained from scratch.",
+      "Checks images and video for threats, deepfakes and edits, and hands the evidence to a human reviewer.",
     technical:
-      "An end-to-end computer vision pipeline I am designing and building solo for the Global AI Summit project showcase (November 2026). Where it is feasible the models are trained from scratch rather than leaning only on pretrained weights, and the evaluation is built to be reproducible, to a research-grade standard.",
-    stack: ["Python", "Computer vision", "Deep learning"],
+      "A four-module media-analysis system for human review — threat and anomaly detection, deepfake and synthetic-image detection, video events, and visual forensics — returning findings in one shared schema, with every score kept separate and advisory. My part: the FastAPI backend, the threat-detection and video-event engines (YOLO with ByteTrack, and explainable zone, loitering, crowding and unattended-object rules), the cross-module evidence linker, a durable SQLite job queue with worker leases, PDF reports and the protected deployment. Teammates built the deepfake and forensics modules and trained the models.",
+    stack: ["Python", "FastAPI", "PyTorch", "OpenCV", "SQLite", "Docker"],
     spec: [
-      { key: "Event", value: "Global AI Summit showcase, Nov 2026" },
-      { key: "Approach", value: "Custom models trained from scratch where feasible" },
-      { key: "Evaluation", value: "Reproducible, research-grade" },
-      { key: "Status", value: "In progress, built solo" },
+      { key: "Event", value: "Global AI Summit project showcase, Nov 2026" },
+      { key: "My part", value: "Backend, threat and video-event engines, jobs, reports, deployment" },
+      { key: "Modules", value: "Threat, deepfake, video events, forensics" },
+      { key: "Tests", value: "36, passing with real inference" },
+      { key: "Status", value: "Runs end to end locally; hosted backend not deployed yet" },
+      {
+        key: "Source",
+        value: "Public repository",
+        destination: {
+          verified: true,
+          label: "github.com/Raghav-prog-max/deep-shield",
+          href: "https://github.com/Raghav-prog-max/deep-shield",
+        },
+      },
     ],
+    // The landing page is hosted, but its analysis API returns 404 (the
+    // project's own status record, 19 Nov 2026), so it is not a working demo.
     live: {
       verified: false,
       label: "Live site",
-      reason: "In progress",
+      reason: "Hosted analysis not live yet",
     },
+    // github.com/Raghav-prog-max/deep-shield returned 200 on 27 Nov 2026.
     source: {
-      verified: false,
+      verified: true,
       label: "Source",
-      reason: "Not yet published",
+      href: "https://github.com/Raghav-prog-max/deep-shield",
     },
+    caseStudy: { label: "Case study", href: "/work/deep-shield" },
   },
 ];
 
-/** Same groups as the résumé's Technical Skills, shortened to chip length. */
+/**
+ * The résumé's Technical Skills groups, trimmed to things a reader scans as
+ * skills: practices and sub-topics already implied by a neighbour (deployment
+ * automation by CI/CD, CPU scheduling by operating systems, bcrypt by auth)
+ * are left out so the real signal is not diluted.
+ */
 export const skillGroups = [
   {
     label: "Cloud & DevOps",
-    items: ["AWS", "Docker", "CI/CD (GitHub Actions)", "Git", "Vercel", "Railway", "Secrets management", "Deployment automation"],
+    items: ["AWS", "Docker", "CI/CD (GitHub Actions)", "Git", "Vercel", "Railway"],
   },
   {
     label: "Languages",
@@ -318,15 +359,15 @@ export const skillGroups = [
   },
   {
     label: "Frontend",
-    items: ["React 19", "Next.js 15", "Vite", "Tailwind CSS", "Component architecture", "Responsive UI", "State management"],
+    items: ["React 19", "Next.js 15", "Vite", "Tailwind CSS"],
   },
   {
     label: "Backend",
-    items: ["Node.js", "Express", "FastAPI", "REST API design", "JWT & session auth", "RBAC", "bcrypt", "Idempotent endpoints", "Transactional outbox"],
+    items: ["Node.js", "Express", "FastAPI", "REST API design", "JWT & session auth", "RBAC", "Idempotent endpoints", "Transactional outbox"],
   },
   {
     label: "Databases",
-    items: ["PostgreSQL", "SQLite", "Prisma", "Firebase", "Schema design", "Migrations", "Event sourcing", "Append-only ledgers"],
+    items: ["PostgreSQL", "SQLite", "Prisma", "Firebase", "Schema design", "Migrations", "Event sourcing"],
   },
   {
     label: "AI / ML",
@@ -334,11 +375,11 @@ export const skillGroups = [
   },
   {
     label: "Testing & security",
-    items: ["Unit, integration & regression tests", "Root-cause analysis", "Code review", "IDOR & access-control fixes"],
+    items: ["Unit, integration & regression tests", "IDOR & access-control fixes"],
   },
   {
     label: "CS fundamentals",
-    items: ["DSA (150+ LeetCode)", "OOP", "Operating systems", "CPU scheduling", "Distributed systems", "Fault tolerance", "Computer networks"],
+    items: ["DSA (150+ LeetCode)", "OOP", "Operating systems", "Distributed systems", "Computer networks"],
   },
 ];
 

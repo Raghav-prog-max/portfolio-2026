@@ -1,11 +1,12 @@
 import { skillGroups } from "@/lib/content";
+import { SECTION_IDS } from "@/lib/sections";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import styles from "@/styles/sections/SkillsSection.module.css";
 
 /** Server component — only ScrollReveal ships JS. */
 export function SkillsSection() {
   return (
-    <section className={styles.section} aria-labelledby="skills-heading">
+    <section id={SECTION_IDS.skills} className={styles.section} aria-labelledby="skills-heading">
       <div className={styles.inner}>
         <ScrollReveal className={styles.header}>
           <span className={styles.label}>Skills</span>
@@ -13,7 +14,7 @@ export function SkillsSection() {
             What I work with
           </h2>
           <p className={styles.intro}>
-            The stack behind the projects — same list as my résumé.
+            The stack behind the projects, grouped the way I use it.
           </p>
         </ScrollReveal>
 

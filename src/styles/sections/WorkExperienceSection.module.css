@@ -1,12 +1,12 @@
 /* ── Section ───────────────────────────────────── */
 .section {
-  height: 100vh;
+  min-height: 100vh;
   background: #080808;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   position: relative;
-  z-index: 7; /* above Skills(5) and Services(6) in the stack order */
+  z-index: 6; /* above the sticky stack — see SkillsSection.module.css */
 }
 
 .section::before {
@@ -41,25 +41,37 @@
 /* ── Header ────────────────────────────────────── */
 .header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  padding: clamp(4rem, 7vh, 5rem) clamp(1.5rem, 5vw, 4.5rem) 0;
+  gap: 1rem;
+  /* Clears the navbar's solid bar (~64px). */
+  padding: clamp(5rem, 10vh, 6rem) clamp(1.5rem, 5vw, 4.5rem) 0;
   flex-shrink: 0;
 }
 
 .label {
+  margin: 0 0 0.5rem;
   font-size: var(--text-small);
   font-weight: 700;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-baloo), sans-serif;
+  font-size: clamp(1.9rem, 4vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
 }
 
 .labelRight {
   font-size: var(--text-small);
   font-weight: 600;
   letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.58);
   font-family: var(--font-geist-mono), monospace;
 }
 
@@ -146,12 +158,12 @@
   background: linear-gradient(to bottom, rgba(247, 147, 30, 0.6), transparent);
 }
 
-.dotNum {
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: var(--accent);
-  font-family: var(--font-geist-mono), monospace;
-  letter-spacing: 0.06em;
+.dotCore {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(247, 147, 30, 0.55);
 }
 
 /* ── Card content ───────────────────────────────── */
@@ -186,7 +198,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(255, 255, 255, 0.66);
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 0.1rem 0.38rem;
@@ -215,7 +227,7 @@
 .role {
   font-size: var(--text-small);
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.32);
+  color: rgba(255, 255, 255, 0.62);
   margin: 0;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -236,7 +248,7 @@
 .bullet {
   font-size: var(--text-body);
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.44);
+  color: rgba(255, 255, 255, 0.74);
   flex-shrink: 0;
 }
 
@@ -263,7 +275,8 @@
 /* ── Mobile (≤767px) ────────────────────────────── */
 @media (max-width: 767px) {
   .header {
-    padding: 3.5rem clamp(1rem, 4vw, 1.5rem) 0;
+    /* Clears the ~68px mobile navbar bar. */
+    padding: 5rem clamp(1rem, 4vw, 1.5rem) 0;
   }
 
   .timeline {
@@ -271,8 +284,6 @@
     padding-top: 1.2rem;
     padding-left: 1rem;
     padding-right: 1rem;
-    overflow-y: auto;
-    overflow-x: hidden;
   }
 
   .snakeLine { display: none; }
@@ -295,6 +306,7 @@
   }
 
   .dot::after { display: none; }
+  .heading { font-size: clamp(1.7rem, 8vw, 2.3rem); }
 
   .card { padding-top: 0; }
 

@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
 
   poweredByHeader: false,
 
+  images: {
+    /* Next 16 only honours a `quality` prop listed here; anything else falls
+       back to 75 with a warning. These are the values the components use. */
+    qualities: [65, 70, 72, 75, 80],
+  },
+
   async headers() {
     return [
       {

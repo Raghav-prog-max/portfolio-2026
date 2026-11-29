@@ -29,15 +29,47 @@ export function loadScrollTrigger(): Promise<ScrollTriggerType> {
   return stPromise;
 }
 
-/** Smooth-scroll the snap shell to a section index. Used by every CTA. */
-export function scrollToSection(idx: number) {
+/**
+ * Where a section starts in `<main>`'s normal flow.
+ *
+ * `offsetTop` cannot be used: the pinned sections are `position: sticky`, and a
+ * stuck element reports where it is painted, not where it sits in the flow.
+ * Sticky never changes layout, so the flow position is simply the summed
+ * height of every earlier child of the scroller.
+ */
+function flowOffset(target: HTMLElement, scroller: HTMLElement): number | null {
+  let child: HTMLElement | null = target;
+  while (child && child.parentElement !== scroller) child = child.parentElement;
+  if (!child) return null;
+
+  let top = 0;
+  for (let el = scroller.firstElementChild; el && el !== child; el = el.nextElementSibling) {
+    top += (el as HTMLElement).offsetHeight;
+  }
+  return top;
+}
+
+/**
+ * Scroll the page shell to the section with this id. Used by the navbar and
+ * every in-page CTA. Returns false when there is nothing to scroll to (for
+ * example on a case-study route), so a link can fall back to its href.
+ */
+export function scrollToSection(id: string, { instant = false } = {}): boolean {
   const scroller = document.querySelector("main");
-  if (!scroller) return;
+  const target = document.getElementById(id);
+  if (!scroller || !target) return false;
+
+  const top = flowOffset(target, scroller);
+  if (top === null) return false;
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (instant || reduced) {
+    scroller.scrollTop = top;
+    return true;
+  }
+
   loadGsap().then((gsap) => {
-    gsap.to(scroller, {
-      scrollTop: idx * window.innerHeight,
-      duration: 1.0,
-      ease: "power3.inOut",
-    });
+    gsap.to(scroller, { scrollTop: top, duration: 1.0, ease: "power3.inOut" });
   });
+  return true;
 }

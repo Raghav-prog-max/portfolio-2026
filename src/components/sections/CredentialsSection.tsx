@@ -1,11 +1,12 @@
 import { education, certifications, achievements } from "@/lib/content";
+import { SECTION_IDS } from "@/lib/sections";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import styles from "@/styles/sections/CredentialsSection.module.css";
 
 /** Server component — only ScrollReveal ships JS. */
 export function CredentialsSection() {
   return (
-    <section className={styles.section} aria-labelledby="credentials-heading">
+    <section id={SECTION_IDS.credentials} className={styles.section} aria-labelledby="credentials-heading">
       <div className={styles.inner}>
         <ScrollReveal>
           <span className={styles.label}>Credentials</span>
@@ -56,10 +57,6 @@ export function CredentialsSection() {
             </li>
           ))}
         </ScrollReveal>
-
-        <p className={styles.pending}>
-          Credential links appear here once the Credly URLs are added.
-        </p>
       </div>
     </section>
   );

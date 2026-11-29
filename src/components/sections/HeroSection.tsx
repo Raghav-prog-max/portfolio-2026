@@ -1,11 +1,9 @@
-"use client";
-
-import { useEffect, useRef, Fragment } from "react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Github, LinkedIn, Envelope, ArrowUpRight } from "@/components/ui/Icons";
-import { loadGsap, scrollToSection } from "@/lib/gsap";
+import { SectionLink } from "@/components/ui/SectionLink";
 import { profile, display, proof, socials } from "@/lib/content";
-import { SECTION_INDEX } from "@/lib/sections";
+import { SECTION_IDS } from "@/lib/sections";
 import HeroBackground from "@/components/three/HeroBackground";
 import styles from "@/styles/sections/HeroSection.module.css";
 
@@ -14,86 +12,31 @@ const SOCIAL_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   LinkedIn: LinkedIn,
 };
 
+/** Stagger for the CSS entrance; the global reduced-motion rule collapses it. */
+const rise = (delay: number) => ({ "--rise-delay": `${delay}s` }) as CSSProperties;
+
+/**
+ * The first screen. Server component — only the WebGL backdrop and the two
+ * in-page links ship JS.
+ *
+ * The entrance is CSS, not GSAP, so it runs at first paint instead of waiting
+ * for hydration. The <h1> is the LCP element: it animates transform only and
+ * never starts invisible.
+ */
 export function HeroSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const greetRef = useRef<HTMLParagraphElement>(null);
-  const roleRef = useRef<HTMLParagraphElement>(null);
-  const firstName = useRef<HTMLParagraphElement>(null);
-  const lastName = useRef<HTMLParagraphElement>(null);
-  const pillsRef = useRef<HTMLDivElement>(null);
-  const langsRef = useRef<HTMLDivElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
-  const statsRef = useRef<HTMLDivElement>(null);
-  const proofRef = useRef<HTMLDivElement>(null);
-  const availRef = useRef<HTMLDivElement>(null);
-  const socialRef = useRef<HTMLDivElement>(null);
-
-  function scrollTo(idx: number) {
-    scrollToSection(idx);
-  }
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const fadeY = [
-      greetRef.current, roleRef.current, firstName.current, lastName.current,
-      pillsRef.current, langsRef.current, ctaRef.current, statsRef.current,
-    ].filter(Boolean);
-    const fadeX = [proofRef.current, availRef.current].filter(Boolean);
-
-    let observer: IntersectionObserver | null = null;
-    let tl: gsap.core.Timeline | null = null;
-    let cancelled = false;
-
-    loadGsap().then((gsap) => {
-      if (cancelled) return;
-
-      gsap.set(fadeY, { opacity: 0, y: 30 });
-      gsap.set(fadeX, { opacity: 0, x: 20 });
-      if (socialRef.current) gsap.set(socialRef.current, { opacity: 0, x: -20 });
-
-      tl = gsap.timeline({ paused: true });
-      tl.to(greetRef.current,  { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" })
-        .to(roleRef.current,   { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, "-=0.3")
-        .to(firstName.current, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.2")
-        .to(lastName.current,  { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.4")
-        .to(pillsRef.current,  { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, "-=0.3")
-        .to(langsRef.current,  { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, "-=0.3")
-        .to(ctaRef.current,    { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, "-=0.2")
-        .to(statsRef.current,  { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, "-=0.2")
-        .to(proofRef.current,  { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, "-=0.5")
-        .to(availRef.current,  { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, "-=0.3")
-        .to(socialRef.current, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, "-=0.4");
-
-      observer = new IntersectionObserver(
-        ([e]) => {
-          if (e.isIntersecting) {
-            tl?.play();
-            observer?.disconnect();
-          }
-        },
-        { threshold: 0.3 },
-      );
-      observer.observe(section);
-    });
-
-    return () => {
-      cancelled = true;
-      observer?.disconnect();
-      tl?.kill();
-    };
-  }, []);
-
   return (
-    <section ref={sectionRef} className={styles.section} aria-label="Introduction summary">
+    <section
+      id={SECTION_IDS.top}
+      data-stack
+      className={styles.section}
+      aria-labelledby="hero-heading"
+    >
       <HeroBackground />
 
-      <div ref={socialRef} className={styles.socialSidebar}>
+      <div className={`${styles.socialSidebar} ${styles.riseSide}`} style={rise(0.7)}>
         <a href={`mailto:${profile.email}`} className={styles.socialLink} aria-label="Email">
           <Envelope size={15} />
-          <span className={styles.socialLabel}>Email</span>
+          <span className={styles.socialLabel} aria-hidden>Email</span>
         </a>
         {socials.map((s) => {
           const Icon = SOCIAL_ICONS[s.label];
@@ -107,94 +50,76 @@ export function HeroSection() {
               aria-label={s.label}
             >
               {Icon && <Icon size={15} />}
-              <span className={styles.socialLabel}>{s.label}</span>
+              <span className={styles.socialLabel} aria-hidden>{s.label}</span>
             </a>
           );
         })}
       </div>
 
-      <div className={styles.content}>
-        <div className={styles.greeting}>
-          <p ref={greetRef} className={styles.greetText}>
-            {display.eyebrow}
+      <div className={styles.layout}>
+        <div className={styles.content}>
+          <p className={`${styles.greeting} ${styles.rise}`} style={rise(0)}>
+            <span className={styles.greetText}>{display.eyebrow}</span>
+            <span className={styles.roleText}>{profile.role}</span>
           </p>
-          <p ref={roleRef} className={styles.roleText}>
-            {profile.role}
+
+          <h1 id="hero-heading" className={styles.name}>
+            <span>{profile.first}</span>
+            <span>{profile.last}</span>
+          </h1>
+
+          <p className={`${styles.headline} ${styles.rise}`} style={rise(0.2)}>
+            {profile.headline}
           </p>
-        </div>
 
-        <div className={styles.nameBlock}>
-          <p ref={firstName} className={styles.name}>{profile.first}</p>
-          <p ref={lastName} className={styles.name}>{profile.last}</p>
-        </div>
+          <ul className={`${styles.pills} ${styles.rise}`} style={rise(0.3)}>
+            {display.heroPills.map((tag) => (
+              <li key={tag} className={styles.pill}>{tag}</li>
+            ))}
+          </ul>
 
-        <div ref={pillsRef} className={styles.pills}>
-          {display.heroPills.map((tag, i) => (
-            <Fragment key={tag}>
-              <span className={styles.pill}>{tag}</span>
-              {i < display.heroPills.length - 1 && (
-                <span className={styles.pillDot} aria-hidden="true" />
-              )}
-            </Fragment>
-          ))}
-        </div>
-
-        <div ref={langsRef} className={styles.langs}>
-          {display.languages.map((lang) => (
-            <span key={lang} className={styles.langChip}>{lang}</span>
-          ))}
-        </div>
-
-        <div ref={ctaRef} className={styles.ctaRow}>
-          <button
-            type="button"
-            className={styles.viewBtn}
-            onClick={() => scrollTo(SECTION_INDEX.work)}
-          >
-            See the work <ArrowUpRight />
-          </button>
-          <button
-            type="button"
-            className={styles.hireBtn}
-            onClick={() => scrollTo(SECTION_INDEX.services)}
-          >
-            Hire me for a project <ArrowUpRight />
-          </button>
-        </div>
-
-        <div ref={statsRef} className={styles.stats}>
-          {display.stats.map((s) => (
-            <div key={s.label} className={styles.statCard}>
-              <span className={styles.statValue}>{s.value}</span>
-              <span className={styles.statLabel}>{s.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className={styles.cardsCol}>
-        {/* Proof line — above the fold, names the most recent shipped client project. */}
-        <div ref={proofRef} className={styles.taglineCard}>
-          <p className={styles.taglineText}>
-            {proof.lead}{" "}
-            <span className={styles.taglineAccent}>{proof.project}</span>, {proof.description}
-          </p>
-          <Link href={proof.caseStudy.href} className={styles.proofLink}>
-            {proof.caseStudy.label} <ArrowUpRight />
-          </Link>
-        </div>
-
-        <div ref={availRef} className={styles.availCard}>
-          <div className={styles.availHeader}>
-            <span className={styles.availDot} />
-            <span className={styles.availStatus}>Open to work</span>
+          <div className={`${styles.ctaRow} ${styles.rise}`} style={rise(0.4)}>
+            <SectionLink id={SECTION_IDS.work} className={styles.viewBtn}>
+              See the work <ArrowUpRight />
+            </SectionLink>
+            <SectionLink id={SECTION_IDS.services} className={styles.hireBtn}>
+              Hire me for a project <ArrowUpRight />
+            </SectionLink>
           </div>
-          <p className={styles.locationLine}>Summer 2027 internships</p>
-          <p className={styles.locationLine}>Taking freelance projects now</p>
-          <p className={styles.locationLineMuted}>Based in {profile.location}</p>
+
+          <dl className={`${styles.stats} ${styles.rise}`} style={rise(0.5)}>
+            {display.stats.map((s) => (
+              <div key={s.label} className={styles.statCard}>
+                <dt className={styles.statLabel}>{s.label}</dt>
+                <dd className={styles.statValue}>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className={styles.cardsCol}>
+          {/* Proof line — above the fold, names the most recent shipped client project. */}
+          <div className={`${styles.taglineCard} ${styles.riseSide}`} style={rise(0.45)}>
+            <p className={styles.taglineText}>
+              {proof.lead}{" "}
+              <span className={styles.taglineAccent}>{proof.project}</span>, {proof.description}
+            </p>
+            <Link href={proof.caseStudy.href} className={styles.proofLink}>
+              {proof.caseStudy.label} <ArrowUpRight />
+            </Link>
+          </div>
+
+          <div className={`${styles.availCard} ${styles.riseSide}`} style={rise(0.6)}>
+            <div className={styles.availHeader}>
+              <span className={styles.availDot} aria-hidden />
+              <span className={styles.availStatus}>Open to work</span>
+            </div>
+            <p className={styles.locationLine}>Summer 2027 internships</p>
+            <p className={styles.locationLine}>Taking freelance projects now</p>
+            <p className={styles.locationLineMuted}>Based in {profile.location}</p>
+          </div>
         </div>
       </div>
     </section>
   );
 }
-
