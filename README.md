@@ -51,6 +51,13 @@ Next.js 16 (App Router) · TypeScript · CSS Modules · GSAP · Three.js
 
 Deployed on Vercel. Every route is statically prerendered.
 
+The Vercel project is connected to this repository: every push to `main`
+deploys to production, and every other branch or pull request gets a preview
+deployment (behind Vercel login). Pull requests from forks wait for approval
+before they build. A manual deploy still works with
+`vercel deploy --scope raghav-prog-maxs-projects` (add `--prod` for
+production); the scope is required, because the local link alone is refused.
+
 ## Architecture notes
 
 - **Scroll shell.** `PageScroller` makes `<main>` the scroll container and
