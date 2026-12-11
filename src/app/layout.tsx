@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Raghav Sharma — Cloud & full stack engineer",
   description:
-    "Cloud and full stack engineer: AWS, Docker, CI/CD, TypeScript, React, Next.js, Node.js, Python and AI/ML. Two paid client systems shipped to production. Third-year CS student at Bennett University, open to Summer 2027 internships and taking freelance projects.",
+    "Cloud and full stack engineer: AWS, Docker, CI/CD, TypeScript, React, Next.js, Node.js, Python and AI/ML. Two paid client systems shipped to production. B.Tech CSE student at Bennett University, expected 2028. Available for paid internships from January 2027.",
   keywords: [
     "Raghav Sharma",
     "cloud engineer",

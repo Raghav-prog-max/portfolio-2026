@@ -63,7 +63,7 @@ export const profile = {
     "I'm an AWS Academy Graduate in Cloud Architecting and Data Engineering. I containerise services with Docker, automate build, test and deploy through CI/CD, and build AI/ML systems end to end — LLM agents, anomaly detection and computer vision. The most recent is a 4,500-line Python agent with 168 automated tests.",
     "Outside of code I run partnerships. As Hackloop's sponsorship head I prospected 10+ companies and closed 3 sponsorships that fully funded the event, and my outreach brought my GeeksforGeeks chapter its first international industry partner, Casio. So I can scope a project with a client, write the proposal, and then build it.",
   ],
-  availability: "Open to Summer 2027 internships. Taking freelance projects now.",
+  availability: "Available from January 2027 for paid full-stack, backend, and applied AI internships.",
 } as const;
 
 /** Presentation-only copy for the cinematic shell. */

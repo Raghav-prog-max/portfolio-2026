@@ -82,8 +82,8 @@ export function HeroSection() {
             <SectionLink id={SECTION_IDS.work} className={styles.viewBtn}>
               See the work <ArrowUpRight />
             </SectionLink>
-            <SectionLink id={SECTION_IDS.services} className={styles.hireBtn}>
-              Hire me for a project <ArrowUpRight />
+            <SectionLink id={SECTION_IDS.contact} className={styles.hireBtn}>
+              Contact me <ArrowUpRight />
             </SectionLink>
           </div>
 
@@ -114,8 +114,7 @@ export function HeroSection() {
               <span className={styles.availDot} aria-hidden />
               <span className={styles.availStatus}>Open to work</span>
             </div>
-            <p className={styles.locationLine}>Summer 2027 internships</p>
-            <p className={styles.locationLine}>Taking freelance projects now</p>
+            <p className={styles.locationLine}>{profile.availability}</p>
             <p className={styles.locationLineMuted}>Based in {profile.location}</p>
           </div>
         </div>

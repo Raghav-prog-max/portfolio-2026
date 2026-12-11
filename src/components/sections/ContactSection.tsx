@@ -34,8 +34,7 @@ export function ContactSection() {
         </h2>
 
         <p className={styles.body}>
-          Hiring for a summer internship, or running a business that needs a site or
-          an internal tool? Send me the details. I reply within a day.
+          {profile.availability} I also take on freelance software projects.
         </p>
 
         <div className={styles.actions}>
